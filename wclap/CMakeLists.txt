@@ -130,22 +130,6 @@ else()
     target_compile_definitions(cardinal_module PRIVATE HEADLESS)
     target_link_libraries(cardinal_module PRIVATE cardinal_flags)
     circuit_forge_dpf_module(cardinal_module BUNDLE "${BUNDLE}" INFO "${HERE}")
-    # The licences of everything in the bundle. Three libraries have theirs in a source file only
-    foreach(licence "Cardinal=${ROOT}/LICENSE" "Cardinal-components=${ROOT}/docs/LICENSES.md" "DPF=${CIRCUIT_FORGE_DPF}/LICENSE"
-        "pugl=${CIRCUIT_FORGE_DPF}/dgl/src/pugl-upstream/COPYING" "NanoVG=${CIRCUIT_FORGE_DPF}/dgl/src/nanovg/LICENSE.txt"
-        "Rack=${RACK}/LICENSE.md" "Rack-libraries=${RACK}/LICENSE-dist.md" "filesystem=${RACK}/dep/filesystem/LICENSE"
-        "NanoSVG=${RACK}/dep/nanosvg/LICENSE.txt" "osdialog=${RACK}/dep/osdialog/LICENSE.txt"
-        "blendish=${RACK}/dep/oui-blendish/LICENSE" "simde=${RACK}/dep/simde/COPYING" "speexdsp=${RACK}/dep/speexdsp/COPYING"
-        "tinyexpr=${RACK}/dep/tinyexpr/LICENSE" "pffft=${RACK}/dep/pffft/pffft.h"
-        "FuzzySearchDatabase=${RACK}/dep/fuzzysearchdatabase/src/FuzzySearchDatabase.hpp"
-        "jansson=${HERE}/deps/jansson/LICENSE" "zstd=${HERE}/deps/zstd/LICENSE" "libsamplerate=${HERE}/deps/libsamplerate/COPYING"
-        "DearImGui=${PLUGINS}/Cardinal/src/DearImGui/LICENSE.txt"
-        "ImGuiColorTextEdit=${PLUGINS}/Cardinal/src/DearImGuiColorTextEditor/LICENSE"
-        "Fundamental=${PLUGINS}/Fundamental/LICENSE" "HetrickCV=${PLUGINS}/HetrickCV/LICENSE.txt"
-        "Gamma=${PLUGINS}/HetrickCV/Gamma/LICENSE" "nonlinearcircuits=${PLUGINS}/nonlinearcircuits/LICENSE.txt")
-        string(REGEX MATCH "^([^=]+)=(.+)$" _ "${licence}")
-        configure_file("${CMAKE_MATCH_2}" "${BUNDLE}/licenses/${CMAKE_MATCH_1}.txt" COPYONLY)
-    endforeach()
     foreach(name ${COLLECTIONS})
         configure_file("${PLUGINS}/${name}/plugin.json" "${CMAKE_BINARY_DIR}/files/PluginManifests/${name}.json" COPYONLY)
         list(APPEND MANIFESTS "${CMAKE_BINARY_DIR}/files/PluginManifests/${name}.json")

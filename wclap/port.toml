@@ -1,0 +1,68 @@
+title = "Cardinal"
+description = "Virtual modular synthesizer"
+authors = ["Filipe Coelho (falkTX)", "DISTRHO"]
+license = "GPL-3.0-or-later"
+
+[upstream]
+repository = "https://github.com/DISTRHO/Cardinal"
+commit = "8aa0fc7552c80c464b8f1f87c3199ab3dfe4e40b"
+changes = "Built for WebAssembly with the core, Fundamental, HetrickCV and Nonlinear Circuits modules, the editor as a separate web module, and new drawings of the knobs, ports and switches."
+
+[[component]]
+name = "PFFFT"
+license = "UCAR"
+url = "https://bitbucket.org/jpommier/pffft"
+paths = ["src/Rack/dep/pffft"]
+notice = ["src/Rack/dep/pffft/pffft.h"]
+
+[[component]]
+name = "Fuzzy Search Database"
+license = "BSD-3-Clause"
+url = "https://bitbucket.org/j_norberg/fuzzysearchdatabase"
+paths = ["src/Rack/dep/fuzzysearchdatabase"]
+notice = ["src/Rack/dep/fuzzysearchdatabase/README.md:1-5", "kit:licenses/BSD-3-Clause.txt"]
+
+[[component]]
+name = "DejaVu Sans (Rack)"
+kind = "font"
+license = "Bitstream-Vera AND LicenseRef-Public-Domain"
+url = "https://dejavu-fonts.github.io"
+paths = ["src/Rack/res/fonts/DejaVuSans.ttf"]
+notice = ["src/Rack/res/fonts/DejaVuSans-LICENSE.txt"]
+
+[[component]]
+name = "DSEG"
+kind = "font"
+license = "OFL-1.1"
+url = "https://github.com/keshikan/DSEG"
+paths = ["src/Rack/res/fonts/DSEG7ClassicMini-Bold.ttf", "src/Rack/res/fonts/DSEG7ClassicMini-BoldItalic.ttf", "src/Rack/res/fonts/DSEG7ClassicMini-Italic.ttf", "src/Rack/res/fonts/DSEG7ClassicMini-Light.ttf", "src/Rack/res/fonts/DSEG7ClassicMini-LightItalic.ttf", "src/Rack/res/fonts/DSEG7ClassicMini-Regular.ttf"]
+notice = ["src/Rack/res/fonts/DSEG-LICENSE.txt"]
+
+[[component]]
+name = "Nunito"
+kind = "font"
+license = "OFL-1.1"
+url = "https://github.com/googlefonts/nunito"
+paths = ["src/Rack/res/fonts/Nunito-Bold.ttf"]
+notice = ["src/Rack/res/fonts/Nunito-LICENSE.txt"]
+
+[[component]]
+name = "Share Tech Mono"
+kind = "font"
+license = "OFL-1.1"
+url = "https://fonts.google.com/specimen/Share+Tech+Mono"
+paths = ["src/Rack/res/fonts/ShareTechMono-Regular.ttf"]
+notice = ["src/Rack/res/fonts/ShareTechMono-Regular-LICENSE.txt"]
+
+[[component]]
+name = "VCV Rack"
+license = "GPL-3.0-or-later"
+url = "https://github.com/VCVRack/Rack"
+paths = ["src/Rack/src", "src/Rack/include", "src/Rack/res"]
+notice = ["src/Rack/LICENSE.md", "src/Rack/LICENSE-dist.md"]
+
+[[component]]
+name = "Fundamental"
+license = "GPL-3.0-or-later"
+url = "https://github.com/VCVRack/Fundamental"
+paths = ["plugins/Fundamental"]

@@ -66,3 +66,37 @@ name = "Fundamental"
 license = "GPL-3.0-or-later"
 url = "https://github.com/VCVRack/Fundamental"
 paths = ["plugins/Fundamental"]
+
+[[component]]
+name = "CHOC"
+license = "ISC"
+url = "https://github.com/Tracktion/choc"
+paths = ["include/choc"]
+notice = ["include/choc/choc_Span.h"]
+
+[[component]]
+name = "Dear ImGui for DPF"
+license = "ISC"
+url = "https://github.com/DISTRHO/DPF-Widgets"
+paths = ["plugins/Cardinal/src/DearImGui.cpp", "plugins/Cardinal/src/DearImGuiColorTextEditor.cpp", "plugins/Cardinal/src/ImGuiWidget.cpp", "plugins/Cardinal/src/ImGuiWidget.hpp"]
+notice = ["plugins/Cardinal/src/ImGuiWidget.cpp"]
+
+[[component]]
+name = "Text editor for Dear ImGui"
+license = "MIT"
+url = "https://github.com/BalazsJako/ImGuiColorTextEdit"
+paths = ["plugins/Cardinal/src/ImGuiTextEditor.cpp", "plugins/Cardinal/src/ImGuiTextEditor.hpp"]
+notice = ["plugins/Cardinal/src/ImGuiTextEditor.cpp"]
+
+[[component]]
+name = "Water"
+license = "ISC"
+paths = ["src/extra/Atomic.hpp", "src/extra/ReferenceCountedObject.hpp", "src/extra/SharedResourcePointer.hpp"]
+notice = ["src/extra/Atomic.hpp"]
+
+[[component]]
+name = "Blendish"
+license = "MIT"
+url = "https://github.com/VCVRack/oui-blendish"
+paths = ["src/override/blendish.c"]
+notice = ["src/override/blendish.c"]

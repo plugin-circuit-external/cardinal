@@ -52,7 +52,7 @@ list(APPEND RACK_SOURCES
     "${HERE}/common/system.cpp" "${HERE}/common/plugins.cpp" "${HERE}/common/RackSync.cpp")
 
 # Modules whose widgets show more than parameters and lights are compiled through common/modules
-set(WITH_DISPLAY ADSR HostAudio HostMIDI-CC HostMIDI-Gate HostMIDI-Map HostTime Merge Octave Quantizer Scope Sum WTLFO WTVCO)
+set(WITH_DISPLAY ADSR HostAudio HostMIDI-CC HostMIDI-Gate HostMIDI-Map HostTime Merge Octave Quantizer Scope Sum VCA-1 WTLFO WTVCO)
 set(CARDINAL_MODULES Blank HostAudio HostCV HostMIDI HostMIDI-CC HostMIDI-Gate
     HostMIDI-Map HostParameters HostParameters-Map HostTime TextEditor)
 file(GLOB FUNDAMENTAL_MODULES RELATIVE "${PLUGINS}/Fundamental/src" "${PLUGINS}/Fundamental/src/*.cpp")

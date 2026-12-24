@@ -1,0 +1,41 @@
+name: WebCLAP
+
+on:
+  push:
+    branches: [wclap]
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Release the bundle if it passes
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  wclap:
+    uses: plugin-circuit-external/circuit-forge/.github/workflows/port.yml@main
+    with:
+      name: cardinal
+      submodules: >-
+        dpf
+        dpf//dgl/src/pugl-upstream
+        plugins/Fundamental
+        plugins/HetrickCV
+        plugins/HetrickCV//Gamma
+        plugins/nonlinearcircuits
+        src/Rack
+        src/Rack//dep/filesystem
+        src/Rack//dep/fuzzysearchdatabase
+        src/Rack//dep/glfw
+        src/Rack//dep/nanosvg
+        src/Rack//dep/nanovg
+        src/Rack//dep/osdialog
+        src/Rack//dep/oui-blendish
+        src/Rack//dep/pffft
+        src/Rack//dep/simde
+        src/Rack//dep/speexdsp
+        src/Rack//dep/tinyexpr
+      prepare: wclap/fetch-deps.sh
+      release: ${{ inputs.release == true }}

@@ -61,19 +61,40 @@ list(REMOVE_ITEM FUNDAMENTAL_MODULES plugin)
 
 function(collection name)
     foreach(module ${ARGN})
-        if(module IN_LIST WITH_DISPLAY)
+        if(IS_ABSOLUTE "${module}")
+            set(source "${module}")
+        elseif("${name}/${module}" MATCHES "^(Cardinal|Fundamental)/" AND module IN_LIST WITH_DISPLAY)
             set(source "${HERE}/common/modules/${module}.cpp")
         else()
             set(source "${PLUGINS}/${name}/src/${module}.cpp")
         endif()
-        set_source_files_properties("${source}" PROPERTIES COMPILE_DEFINITIONS "pluginInstance=pluginInstance__${name}"
-            INCLUDE_DIRECTORIES "${PLUGINS}/${name}/src")
+        set_source_files_properties("${source}" PROPERTIES
+            COMPILE_DEFINITIONS "pluginInstance=pluginInstance__${name};${${name}_DEFINITIONS}"
+            INCLUDE_DIRECTORIES "${PLUGINS}/${name}/src;${${name}_INCLUDES}")
         list(APPEND MODULE_SOURCES "${source}")
     endforeach()
     set(MODULE_SOURCES "${MODULE_SOURCES}" PARENT_SCOPE)
 endfunction()
 collection(Cardinal ${CARDINAL_MODULES})
 collection(Fundamental ${FUNDAMENTAL_MODULES})
+
+# These show parameters and lights only. Same files, definitions and names as in plugins/Makefile
+set(HetrickCV_INCLUDES "${PLUGINS}/HetrickCV/Gamma")
+set(HetrickCV_DEFINITIONS _WASI_EMULATED_SIGNAL) # Gamma's pstdint.h includes signal.h without using it
+foreach(symbol ASR BlankPanel FlipFlop MidSide MinMax PanelBaseWidget InverterWidget)
+    list(APPEND HetrickCV_DEFINITIONS "${symbol}=HetrickCV${symbol}" "model${symbol}=modelHetrickCV${symbol}"
+        "${symbol}Widget=HetrickCV${symbol}Widget")
+endforeach()
+file(GLOB HETRICKCV_FILES "${PLUGINS}/HetrickCV/src/*.cpp" "${PLUGINS}/HetrickCV/src/DSP/*.cpp"
+    "${PLUGINS}/HetrickCV/src/DSP/Phasors/*.cpp")
+list(FILTER HETRICKCV_FILES EXCLUDE REGEX "/HetrickCV\\.cpp$")
+collection(HetrickCV ${HETRICKCV_FILES} "${PLUGINS}/HetrickCV/Gamma/src/arr.cpp" "${PLUGINS}/HetrickCV/Gamma/src/Domain.cpp"
+    "${PLUGINS}/HetrickCV/Gamma/src/scl.cpp" "${HERE}/common/collections/HetrickCV.cpp")
+file(GLOB NLC_FILES "${PLUGINS}/nonlinearcircuits/src/*.cpp")
+list(FILTER NLC_FILES EXCLUDE REGEX "/NLC\\.cpp$")
+collection(nonlinearcircuits ${NLC_FILES} "${HERE}/common/collections/nonlinearcircuits.cpp")
+set(COLLECTIONS Cardinal Fundamental HetrickCV nonlinearcircuits)
+
 set(DRWAV "${PLUGINS}/Fundamental/src/dr_wav.c")
 
 add_library(cardinal_flags INTERFACE)
@@ -109,11 +130,27 @@ else()
     target_compile_definitions(cardinal_module PRIVATE HEADLESS)
     target_link_libraries(cardinal_module PRIVATE cardinal_flags)
     circuit_forge_dpf_module(cardinal_module BUNDLE "${BUNDLE}" INFO "${HERE}")
-    foreach(name Cardinal Fundamental)
+    # The licences of everything in the bundle. Three libraries have theirs in a source file only
+    foreach(licence "Cardinal=${ROOT}/LICENSE" "Cardinal-components=${ROOT}/docs/LICENSES.md" "DPF=${CIRCUIT_FORGE_DPF}/LICENSE"
+        "pugl=${CIRCUIT_FORGE_DPF}/dgl/src/pugl-upstream/COPYING" "NanoVG=${CIRCUIT_FORGE_DPF}/dgl/src/nanovg/LICENSE.txt"
+        "Rack=${RACK}/LICENSE.md" "Rack-libraries=${RACK}/LICENSE-dist.md" "filesystem=${RACK}/dep/filesystem/LICENSE"
+        "NanoSVG=${RACK}/dep/nanosvg/LICENSE.txt" "osdialog=${RACK}/dep/osdialog/LICENSE.txt"
+        "blendish=${RACK}/dep/oui-blendish/LICENSE" "simde=${RACK}/dep/simde/COPYING" "speexdsp=${RACK}/dep/speexdsp/COPYING"
+        "tinyexpr=${RACK}/dep/tinyexpr/LICENSE" "pffft=${RACK}/dep/pffft/pffft.h"
+        "FuzzySearchDatabase=${RACK}/dep/fuzzysearchdatabase/src/FuzzySearchDatabase.hpp"
+        "jansson=${HERE}/deps/jansson/LICENSE" "zstd=${HERE}/deps/zstd/LICENSE" "libsamplerate=${HERE}/deps/libsamplerate/COPYING"
+        "DearImGui=${PLUGINS}/Cardinal/src/DearImGui/LICENSE.txt"
+        "ImGuiColorTextEdit=${PLUGINS}/Cardinal/src/DearImGuiColorTextEditor/LICENSE"
+        "Fundamental=${PLUGINS}/Fundamental/LICENSE" "HetrickCV=${PLUGINS}/HetrickCV/LICENSE.txt"
+        "Gamma=${PLUGINS}/HetrickCV/Gamma/LICENSE" "nonlinearcircuits=${PLUGINS}/nonlinearcircuits/LICENSE.txt")
+        string(REGEX MATCH "^([^=]+)=(.+)$" _ "${licence}")
+        configure_file("${CMAKE_MATCH_2}" "${BUNDLE}/licenses/${CMAKE_MATCH_1}.txt" COPYONLY)
+    endforeach()
+    foreach(name ${COLLECTIONS})
         configure_file("${PLUGINS}/${name}/plugin.json" "${CMAKE_BINARY_DIR}/files/PluginManifests/${name}.json" COPYONLY)
+        list(APPEND MANIFESTS "${CMAKE_BINARY_DIR}/files/PluginManifests/${name}.json")
     endforeach()
     configure_file(synth.vcv "${CMAKE_BINARY_DIR}/files/patches/templates/synth.vcv" COPYONLY)
     circuit_forge_memfs(cardinal_module ROOT /resources BASE "${CMAKE_BINARY_DIR}/files" FILES
-        "${CMAKE_BINARY_DIR}/files/PluginManifests/Cardinal.json" "${CMAKE_BINARY_DIR}/files/PluginManifests/Fundamental.json"
-        "${CMAKE_BINARY_DIR}/files/patches/templates/synth.vcv")
+        ${MANIFESTS} "${CMAKE_BINARY_DIR}/files/patches/templates/synth.vcv")
 endif()

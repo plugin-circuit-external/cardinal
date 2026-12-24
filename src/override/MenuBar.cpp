@@ -601,7 +601,7 @@ struct KnobScrollSensitivitySlider : ui::Slider {
 };
 
 
-#if DISTRHO_PLUGIN_WANT_DIRECT_ACCESS
+#if DISTRHO_PLUGIN_WANT_DIRECT_ACCESS || defined(CARDINAL_WCLAP)
 static void setAllFramebufferWidgetsDirty(widget::Widget* const widget)
 {
 	for (widget::Widget* child : widget->children)
@@ -623,7 +623,7 @@ struct ViewButton : MenuButton {
 
 		menu->addChild(createMenuLabel("Appearance"));
 
-#if DISTRHO_PLUGIN_WANT_DIRECT_ACCESS
+#if DISTRHO_PLUGIN_WANT_DIRECT_ACCESS || defined(CARDINAL_WCLAP)
 		std::string darkModeText;
 		if (settings::preferDarkPanels)
 			darkModeText = CHECKMARK_STRING;

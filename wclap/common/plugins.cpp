@@ -11,6 +11,10 @@
 std::vector<Model*> hostTerminalModels;
 Plugin* pluginInstance__Cardinal;
 Plugin* pluginInstance__Fundamental;
+Plugin* pluginInstance__HetrickCV;
+Plugin* pluginInstance__nonlinearcircuits;
+std::vector<Model*> models__HetrickCV();
+std::vector<Model*> models__nonlinearcircuits();
 
 namespace rack
 {
@@ -23,7 +27,7 @@ std::string pluginPath(const std::string& dirname);
 namespace plugin
 {
 /** Loads the manifest of a collection and registers those of its modules that are built. */
-static void load(Plugin*& instance, const char* name, std::initializer_list<Model*> models)
+static void load(Plugin*& instance, const char* name, const std::vector<Model*>& models)
 {
     auto* const p = instance = new Plugin;
     p->path = asset::pluginPath(name);
@@ -70,6 +74,8 @@ void initStaticPlugins()
          { model_8vert, modelADSR, modelDelay, modelLFO, modelLFO2, modelMerge, modelMidSide, modelMixer, modelMutes, modelNoise,
            modelOctave, modelPulses, modelQuantizer, modelRandom, modelScope, modelSEQ3, modelSequentialSwitch1,
            modelSequentialSwitch2, modelSplit, modelSum, modelVCA, modelVCA_1, modelVCF, modelVCMixer, modelVCO, modelVCO2 });
+    load(pluginInstance__HetrickCV, "HetrickCV", models__HetrickCV());
+    load(pluginInstance__nonlinearcircuits, "nonlinearcircuits", models__nonlinearcircuits());
 }
 
 void destroyStaticPlugins()

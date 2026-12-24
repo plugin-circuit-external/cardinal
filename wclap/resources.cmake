@@ -7,9 +7,11 @@ execute_process(COMMAND "${Python3_EXECUTABLE}" "${HERE}/components.py" "${FILES
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${HERE}/components.py" "${HERE}/synth.vcv")
 
 file(COPY "${RACK}/res/fonts" DESTINATION "${FILES}")
-foreach(name Cardinal Fundamental)
-    file(COPY "${PLUGINS}/${name}/res" DESTINATION "${FILES}/${name}" PATTERN "Miku" EXCLUDE PATTERN "aida-x*" EXCLUDE
-        PATTERN "AIDA-X.svg" EXCLUDE)
+foreach(name ${COLLECTIONS})
+    # SVG only: HetrickCV has a commercial font (Effra) and sources of its drawings there
+    file(COPY "${PLUGINS}/${name}/res" DESTINATION "${FILES}/${name}" FILES_MATCHING PATTERN "*.svg" PATTERN "Miku" EXCLUDE
+        PATTERN "AIDA-X.svg" EXCLUDE PATTERN "aida-x*" EXCLUDE PATTERN "illustrator*" EXCLUDE PATTERN "affinity*" EXCLUDE
+        PATTERN "Fonts" EXCLUDE PATTERN "Logos" EXCLUDE)
     if(IS_DIRECTORY "${PLUGINS}/${name}/presets")
         file(COPY "${PLUGINS}/${name}/presets" DESTINATION "${FILES}/${name}")
     endif()

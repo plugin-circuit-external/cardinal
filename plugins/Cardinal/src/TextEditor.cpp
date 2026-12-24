@@ -68,7 +68,14 @@ struct TextEditorModule : Module {
 
 #ifndef HEADLESS
         if (ImGuiTextEditor* const widget = widgetPtr)
+        {
             text = widget->getText();
+#ifdef CARDINAL_WCLAP
+            // it ends every line, the last one too: the page would add an empty line each time it opens
+            if (!text.empty() && text.back() == '\n')
+                text.pop_back();
+#endif
+        }
 #endif
 
         json_object_set_new(rootJ, "filepath", json_string(file.c_str()));

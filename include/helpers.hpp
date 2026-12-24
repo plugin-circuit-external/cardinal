@@ -41,6 +41,28 @@ struct CardinalPluginModelHelper : plugin::Model {
     virtual void removeCachedModuleWidget(engine::Module* m) = 0;
 };
 
+#if defined(HEADLESS) && defined(CARDINAL_WCLAP)
+/** The WCLAP's module has no widgets at all: they are in the page. Not naming them here keeps their code out. */
+template <class TModule, class TModuleWidget>
+struct CardinalPluginModel : CardinalPluginModelHelper
+{
+    CardinalPluginModel(const std::string slug)
+    {
+        this->slug = slug;
+    }
+
+    engine::Module* createModule() override
+    {
+        engine::Module* const m = new TModule;
+        m->model = this;
+        return m;
+    }
+
+    app::ModuleWidget* createModuleWidget(engine::Module*) override { return nullptr; }
+    app::ModuleWidget* createModuleWidgetFromEngineLoad(engine::Module*) override { return nullptr; }
+    void removeCachedModuleWidget(engine::Module*) override {}
+};
+#else
 template <class TModule, class TModuleWidget>
 struct CardinalPluginModel : CardinalPluginModelHelper
 {
@@ -110,6 +132,7 @@ struct CardinalPluginModel : CardinalPluginModelHelper
         widgetNeedsDeletion.erase(m);
     }
 };
+#endif
 
 template <class TModule, class TModuleWidget>
 CardinalPluginModel<TModule, TModuleWidget>* createModel(const std::string slug)

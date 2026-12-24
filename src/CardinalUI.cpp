@@ -78,6 +78,12 @@ namespace window {
 }
 }
 
+#ifdef CARDINAL_WCLAP
+// wclap/editor: this rack never processes, it is a copy of the one in the module
+void wclapSetUI(CardinalPluginContext* context);
+void wclapSendRackChanges(CardinalPluginContext* context);
+#endif
+
 START_NAMESPACE_DISTRHO
 
 // --------------------------------------------------------------------------------------------------------------------
@@ -92,7 +98,7 @@ bool Plugin::writeMidiEvent(const MidiEvent&) noexcept { return false; }
 
 // --------------------------------------------------------------------------------------------------------------------
 
-#if defined(DISTRHO_OS_WASM) && ! CARDINAL_VARIANT_MINI
+#if defined(DISTRHO_OS_WASM) && ! CARDINAL_VARIANT_MINI && ! defined(CARDINAL_WCLAP)
 struct WasmWelcomeDialog : rack::widget::OpaqueWidget
 {
     static const constexpr float margin = 10;
@@ -305,7 +311,7 @@ class CardinalUI : public CardinalBaseUI,
     rack::math::Vec lastMousePos;
     WindowParameters windowParameters;
     int rateLimitStep = 0;
-   #if defined(DISTRHO_OS_WASM) && ! CARDINAL_VARIANT_MINI
+   #if defined(DISTRHO_OS_WASM) && ! CARDINAL_VARIANT_MINI && ! defined(CARDINAL_WCLAP)
     int8_t counterForFirstIdlePoint = 0;
    #endif
    #ifdef DPF_RUNTIME_TESTING
@@ -351,7 +357,7 @@ public:
     {
         rack::contextSet(context);
 
-       #if CARDINAL_VARIANT_MINI && ! DISTRHO_PLUGIN_WANT_DIRECT_ACCESS
+       #if (CARDINAL_VARIANT_MINI || defined(CARDINAL_WCLAP)) && ! DISTRHO_PLUGIN_WANT_DIRECT_ACCESS
         // create unique temporary path for this instance
         try {
             char uidBuf[24];
@@ -406,9 +412,11 @@ public:
         context->patch->loadTemplate();
         context->scene->rackScroll->reset();
 
+       #ifndef CARDINAL_WCLAP // wclap/editor keeps the racks in sync instead
         DISTRHO_SAFE_ASSERT(remoteUtils::connectToRemote(CARDINAL_DEFAULT_REMOTE_URL));
 
         Engine_setRemoteDetails(context->engine, remoteDetails);
+       #endif
        #endif
 
         Window& window(getWindow());
@@ -465,7 +473,7 @@ public:
             }
         }
 
-       #if defined(DISTRHO_OS_WASM) && ! CARDINAL_VARIANT_MINI
+       #if defined(DISTRHO_OS_WASM) && ! CARDINAL_VARIANT_MINI && ! defined(CARDINAL_WCLAP)
         if (rack::patchStorageSlug != nullptr)
         {
             psDialog = new WasmRemotePatchLoadingDialog(true);
@@ -490,6 +498,10 @@ public:
         rack::contextSet(nullptr);
 
         WindowParametersSetCallback(context->window, this);
+
+       #ifdef CARDINAL_WCLAP
+        wclapSetUI(context);
+       #endif
     }
 
     ~CardinalUI() override
@@ -503,7 +515,7 @@ public:
         context->tlw = nullptr;
         context->ui = nullptr;
 
-       #if CARDINAL_VARIANT_MINI && ! DISTRHO_PLUGIN_WANT_DIRECT_ACCESS
+       #if (CARDINAL_VARIANT_MINI || defined(CARDINAL_WCLAP)) && ! DISTRHO_PLUGIN_WANT_DIRECT_ACCESS
         {
             const ScopedContext sc(this);
             context->patch->clear();
@@ -599,7 +611,7 @@ public:
         }
        #endif
 
-       #if defined(DISTRHO_OS_WASM) && ! CARDINAL_VARIANT_MINI
+       #if defined(DISTRHO_OS_WASM) && ! CARDINAL_VARIANT_MINI && ! defined(CARDINAL_WCLAP)
         if (counterForFirstIdlePoint >= 0 && ++counterForFirstIdlePoint == 30)
         {
             counterForFirstIdlePoint = -1;
@@ -648,6 +660,13 @@ public:
                 context->dataOuts[i][0] = 0.f;
             ++context->processCounter;
             context->engine->stepBlock(1);
+        }
+       #endif
+
+       #ifdef CARDINAL_WCLAP
+        {
+            const ScopedContext sc(this);
+            wclapSendRackChanges(context);
         }
        #endif
 
@@ -747,7 +766,7 @@ protected:
         // host mapped parameters
         if (index < kCardinalParameterCountAtModules)
         {
-           #if CARDINAL_VARIANT_MINI && ! DISTRHO_PLUGIN_WANT_DIRECT_ACCESS
+           #if (CARDINAL_VARIANT_MINI || defined(CARDINAL_WCLAP)) && ! DISTRHO_PLUGIN_WANT_DIRECT_ACCESS
             context->parameters[index] = value;
            #endif
             return;
@@ -756,7 +775,7 @@ protected:
         // bypass
         if (index == kCardinalParameterBypass)
         {
-           #if CARDINAL_VARIANT_MINI && ! DISTRHO_PLUGIN_WANT_DIRECT_ACCESS
+           #if (CARDINAL_VARIANT_MINI || defined(CARDINAL_WCLAP)) && ! DISTRHO_PLUGIN_WANT_DIRECT_ACCESS
             context->bypassed = value > 0.5f;
            #endif
             return;

@@ -46,6 +46,12 @@
 extern std::vector<rack::plugin::Model*> hostTerminalModels;
 
 
+#if defined(CARDINAL_WCLAP) && !defined(HEADLESS)
+// wclap/editor: the module that makes the sound has state of its own to reset
+void wclapModuleReset(rack::engine::Module* module);
+#endif
+
+
 namespace rack {
 namespace engine {
 
@@ -159,7 +165,7 @@ static void Cable_step(Cable* that) {
 }
 
 
-#ifndef HEADLESS
+#if !defined(HEADLESS) || defined(CARDINAL_WCLAP)
 static void Port_step(Port* that, float deltaTime) {
 	// Set plug lights
 	if (that->channels == 0) {
@@ -195,7 +201,7 @@ static void TerminalModule__doProcess(TerminalModule* const terminalModule, cons
 		terminalModule->processTerminalOutput(args);
 	}
 
-#ifndef HEADLESS
+#if !defined(HEADLESS) || defined(CARDINAL_WCLAP)
 	// Iterate ports to step plug lights
 	if (args.frame % PORT_DIVIDER == 0) {
 		float portTime = args.sampleTime * PORT_DIVIDER;
@@ -256,7 +262,9 @@ static void Module__doProcess(Module* const module, const Module::ProcessArgs& a
 			internal->meterDurationTotal = 0.f;
 		}
 	}
+#endif
 
+#if !defined(HEADLESS) || defined(CARDINAL_WCLAP)
 	// Iterate ports to step plug lights
 	if (args.frame % PORT_DIVIDER == 0) {
 		float portTime = args.sampleTime * PORT_DIVIDER;
@@ -548,12 +556,23 @@ void Engine::stepBlock(int frames) {
 	double startTime = system::getTime();
 #endif
 
+#ifdef CARDINAL_WCLAP
+	// The audio thread never waits: while the main thread changes the rack, the block stays silent.
+	// random::init() was called at start-up, and the time counts processed frames instead of asking the system.
+	if (!internal->mutex.try_lock_shared())
+		return;
+	DEFER({internal->mutex.unlock_shared();});
+
+	internal->blockFrame = internal->frame;
+	internal->blockTime = internal->frame * (double) internal->sampleTime;
+#else
 	SharedLock<SharedMutex> lock(internal->mutex);
 	// Configure thread
 	random::init();
 
 	internal->blockFrame = internal->frame;
 	internal->blockTime = system::getTime();
+#endif
 	internal->blockFrames = frames;
 
 	// Update expander pointers
@@ -868,6 +887,9 @@ void Engine::resetModule(Module* module) {
 
 	Module::ResetEvent eReset;
 	module->onReset(eReset);
+#if defined(CARDINAL_WCLAP) && !defined(HEADLESS)
+	wclapModuleReset(module);
+#endif
 }
 
 
@@ -1096,6 +1118,10 @@ float Engine::getParamValue(Module* module, int paramId) {
 
 
 void Engine::setParamSmoothValue(Module* module, int paramId, float value) {
+#if defined(CARDINAL_WCLAP) && !defined(HEADLESS)
+	// The page's engine doesn't run: the module smooths
+	return setParamValue(module, paramId, value);
+#endif
 	// If another param is being smoothed, jump value
 	if (internal->smoothModule && !(internal->smoothModule == module && internal->smoothParamId == paramId)) {
 		internal->smoothModule->params[internal->smoothParamId].setValue(internal->smoothValue);
@@ -1216,7 +1242,12 @@ json_t* Engine::toJson() {
 
 	// modules
 	json_t* modulesJ = json_array();
-	for (Module* module : internal->modules) {
+	std::vector<Module*> modules = internal->modules;
+#ifdef CARDINAL_WCLAP
+	// The engine keeps modules in processing order, which changes with every load: hosts would see a changed state
+	std::sort(modules.begin(), modules.end(), [](const Module* a, const Module* b) { return a->id < b->id; });
+#endif
+	for (Module* module : modules) {
 		json_t* moduleJ = module->toJson();
 		json_array_append_new(modulesJ, moduleJ);
 	}
@@ -1269,8 +1300,10 @@ void Engine::fromJson(json_t* rootJ) {
 		CardinalPluginModelHelper* const helper = dynamic_cast<CardinalPluginModelHelper*>(model);
 		DISTRHO_SAFE_ASSERT_CONTINUE(helper != nullptr);
 
+#if !(defined(HEADLESS) && defined(CARDINAL_WCLAP))
 		app::ModuleWidget* const moduleWidget = helper->createModuleWidgetFromEngineLoad(module);
 		DISTRHO_SAFE_ASSERT_CONTINUE(moduleWidget != nullptr);
+#endif
 
 		try {
 			// This doesn't need a lock because the Module is not added to the Engine yet.

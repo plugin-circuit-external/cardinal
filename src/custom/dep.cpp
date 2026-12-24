@@ -7,6 +7,7 @@
 #define STDIO_OVERRIDE Rackdep
 
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <list>
 #include <string>

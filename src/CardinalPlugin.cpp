@@ -43,11 +43,17 @@
 # include "extra/SharedResourcePointer.hpp"
 #endif
 
-#if CARDINAL_VARIANT_MINI || !defined(HEADLESS)
+#if CARDINAL_VARIANT_MINI || !defined(HEADLESS) || defined(CARDINAL_WCLAP)
 # include "extra/ScopedValueSetter.hpp"
 #endif
 
 extern const std::string CARDINAL_VERSION;
+
+#ifdef CARDINAL_WCLAP
+// wclap/dsp: the module has no scene and no window, the page draws its own copy of the rack
+rack::patch::Manager* newWclapPatchManager();
+void wclapReadMappedParameters(CardinalPluginContext* context);
+#endif
 
 namespace rack {
 #if (CARDINAL_VARIANT_MINI && ! DISTRHO_PLUGIN_WANT_DIRECT_ACCESS) || defined(HEADLESS)
@@ -122,7 +128,7 @@ static char* getPatchStorageSlug() {
 };
 #endif
 
-#if CARDINAL_VARIANT_MINI || !defined(HEADLESS)
+#if CARDINAL_VARIANT_MINI || !defined(HEADLESS) || defined(CARDINAL_WCLAP)
 float RackKnobModeToFloat(const rack::settings::KnobMode knobMode) noexcept
 {
     switch (knobMode)
@@ -179,7 +185,7 @@ class CardinalPlugin : public CardinalBasePlugin
     struct {
         String comment;
         String screenshot;
-       #if CARDINAL_VARIANT_MINI || !defined(HEADLESS)
+       #if CARDINAL_VARIANT_MINI || !defined(HEADLESS) || defined(CARDINAL_WCLAP)
         String windowSize;
        #endif
     } fState;
@@ -188,7 +194,7 @@ class CardinalPlugin : public CardinalBasePlugin
     bool fWasBypassed;
     MidiEvent bypassMidiEvents[16];
 
-   #if CARDINAL_VARIANT_MINI || !defined(HEADLESS)
+   #if CARDINAL_VARIANT_MINI || !defined(HEADLESS) || defined(CARDINAL_WCLAP)
     // real values, not VCV interpreted ones
     float fWindowParameters[kWindowParameterCount];
    #endif
@@ -222,7 +228,7 @@ public:
         if (!fInitializer->shouldSaveSettings && !isDummyInstance())
             fInitializer->loadSettings(true);
 
-       #if CARDINAL_VARIANT_MINI || !defined(HEADLESS)
+       #if CARDINAL_VARIANT_MINI || !defined(HEADLESS) || defined(CARDINAL_WCLAP)
         fWindowParameters[kWindowParameterShowTooltips] = rack::settings::tooltips ? 1.f : 0.f;
         fWindowParameters[kWindowParameterCableOpacity] = std::min(100.f, std::max(0.f, rack::settings::cableOpacity * 100));
         fWindowParameters[kWindowParameterCableTension] = std::min(100.f, std::max(0.f, rack::settings::cableTension * 100));
@@ -291,17 +297,23 @@ public:
         context->engine->setSampleRate(sampleRate);
 
         context->history = new rack::history::State;
+       #ifdef CARDINAL_WCLAP
+        context->patch = newWclapPatchManager();
+       #else
         context->patch = new rack::patch::Manager;
+       #endif
         context->patch->autosavePath = fAutosavePath;
         context->patch->templatePath = fInitializer->templatePath;
         context->patch->factoryTemplatePath = fInitializer->factoryTemplatePath;
 
+       #ifndef CARDINAL_WCLAP
         context->event = new rack::widget::EventState;
         context->scene = new rack::app::Scene;
         context->event->rootWidget = context->scene;
 
         if (! isDummyInstance())
             context->window = new rack::window::Window;
+       #endif
 
        #ifdef DISTRHO_OS_WASM
         if ((rack::patchStorageSlug = getPatchStorageSlug()) == nullptr &&
@@ -310,8 +322,15 @@ public:
        #endif
         {
             context->patch->loadTemplate();
+           #ifndef CARDINAL_WCLAP
             context->scene->rackScroll->reset();
+           #endif
         }
+
+       #ifdef CARDINAL_WCLAP
+        // the template maps host parameters to its knobs: start with the values that the knobs have
+        wclapReadMappedParameters(context);
+       #endif
 
        #ifdef CARDINAL_INIT_OSC_THREAD
         fInitializer->remotePluginInstance = this;
@@ -330,7 +349,7 @@ public:
             context->patch->clear();
 
             // do a little dance to prevent context scene deletion from saving to temp dir
-           #if CARDINAL_VARIANT_MINI || !defined(HEADLESS)
+           #if CARDINAL_VARIANT_MINI || !defined(HEADLESS) || defined(CARDINAL_WCLAP)
             const ScopedValueSetter<bool> svs(rack::settings::headless, true);
            #endif
             Engine_setAboutToClose(context->engine);
@@ -508,7 +527,7 @@ protected:
             return;
         }
 
-       #if CARDINAL_VARIANT_MINI || !defined(HEADLESS)
+       #if CARDINAL_VARIANT_MINI || !defined(HEADLESS) || defined(CARDINAL_WCLAP)
         if (index < kCardinalParameterCountAtWindow)
         {
             switch (index - kCardinalParameterStartWindow)
@@ -916,7 +935,7 @@ protected:
             state.key = "comment";
             state.label = "Comment";
             break;
-       #if CARDINAL_VARIANT_MINI || !defined(HEADLESS)
+       #if CARDINAL_VARIANT_MINI || !defined(HEADLESS) || defined(CARDINAL_WCLAP)
         case kCardinalStateWindowSize:
             state.hints = kStateIsOnlyForUI;
             // state.defaultValue = String("%d:%d", DISTRHO_UI_DEFAULT_WIDTH, DISTRHO_UI_DEFAULT_HEIGHT);
@@ -947,7 +966,7 @@ protected:
         if (index == kCardinalParameterBypass)
             return context->bypassed ? 1.0f : 0.0f;
 
-       #if CARDINAL_VARIANT_MINI || !defined(HEADLESS)
+       #if CARDINAL_VARIANT_MINI || !defined(HEADLESS) || defined(CARDINAL_WCLAP)
         if (index < kCardinalParameterCountAtWindow)
             return fWindowParameters[index - kCardinalParameterStartWindow];
        #endif
@@ -976,7 +995,7 @@ protected:
             return;
         }
 
-       #if CARDINAL_VARIANT_MINI || !defined(HEADLESS)
+       #if CARDINAL_VARIANT_MINI || !defined(HEADLESS) || defined(CARDINAL_WCLAP)
         if (index < kCardinalParameterCountAtWindow)
         {
             fWindowParameters[index - kCardinalParameterStartWindow] = value;
@@ -987,7 +1006,7 @@ protected:
 
     String getState(const char* const key) const override
     {
-       #if CARDINAL_VARIANT_MINI || !defined(HEADLESS)
+       #if CARDINAL_VARIANT_MINI || !defined(HEADLESS) || defined(CARDINAL_WCLAP)
         if (std::strcmp(key, "windowSize") == 0)
             return fState.windowSize;
        #endif
@@ -1062,7 +1081,7 @@ protected:
         }
        #endif
 
-       #if CARDINAL_VARIANT_MINI || !defined(HEADLESS)
+       #if CARDINAL_VARIANT_MINI || !defined(HEADLESS) || defined(CARDINAL_WCLAP)
         if (std::strcmp(key, "windowSize") == 0)
         {
             fState.windowSize = value;

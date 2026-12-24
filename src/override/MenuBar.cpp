@@ -162,7 +162,7 @@ struct FileButton : MenuButton {
 			patchUtils::loadTemplateDialog(false);
 		}));
 
-#if DISTRHO_PLUGIN_WANT_DIRECT_ACCESS
+#if DISTRHO_PLUGIN_WANT_DIRECT_ACCESS || defined(CARDINAL_WCLAP)
 		menu->addChild(createMenuItem("New (factory template)", "", []() {
 			patchUtils::loadTemplateDialog(true);
 		}));
@@ -221,7 +221,7 @@ struct FileButton : MenuButton {
 			}));
 		}
 
-#if DISTRHO_PLUGIN_WANT_DIRECT_ACCESS
+#if DISTRHO_PLUGIN_WANT_DIRECT_ACCESS || defined(CARDINAL_WCLAP)
 		menu->addChild(createMenuItem("Import selection...", "", [=]() {
 			patchUtils::loadSelectionDialog();
 		}, false, true));
@@ -238,6 +238,7 @@ struct FileButton : MenuButton {
 			patchUtils::saveAsDialog();
 		}));
 #else
+#ifndef CARDINAL_WCLAP // the page's files are gone when it closes: the host keeps the session, and patches can be downloaded
 		menu->addChild(createMenuItem("Save", "", []() {
 			if (APP->patch->path.empty())
 				wasmSaveAs();
@@ -248,6 +249,7 @@ struct FileButton : MenuButton {
 		menu->addChild(createMenuItem("Save as...", "", []() {
 			wasmSaveAs();
 		}));
+#endif
 
 		menu->addChild(createMenuItem("Save and download compressed", "", []() {
 			patchUtils::saveAsDialog();
@@ -280,7 +282,7 @@ struct FileButton : MenuButton {
 #endif
 #endif
 
-#if defined(HAVE_LIBLO) || ! DISTRHO_PLUGIN_WANT_DIRECT_ACCESS
+#if (defined(HAVE_LIBLO) || ! DISTRHO_PLUGIN_WANT_DIRECT_ACCESS) && !defined(CARDINAL_WCLAP)
 #ifdef __MOD_DEVICES__
 #define REMOTE_NAME "MOD"
 #else

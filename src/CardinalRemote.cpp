@@ -21,7 +21,7 @@
 # undef HAVE_LIBLO
 #endif
 
-#if (defined(HAVE_LIBLO) || ! DISTRHO_PLUGIN_WANT_DIRECT_ACCESS) && !defined(HEADLESS)
+#if (defined(HAVE_LIBLO) || ! DISTRHO_PLUGIN_WANT_DIRECT_ACCESS) && !defined(HEADLESS) && !defined(CARDINAL_WCLAP)
 # define CARDINAL_REMOTE_ENABLED
 #endif
 

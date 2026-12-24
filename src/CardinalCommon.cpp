@@ -47,7 +47,7 @@
 // for finding special paths
 #ifdef ARCH_WIN
 # include <shlobj.h>
-#else
+#elif !defined(CARDINAL_WCLAP)
 # include <pwd.h>
 # include <unistd.h>
 #endif
@@ -584,6 +584,15 @@ Initializer::Initializer(const CardinalBasePlugin* const plugin, const CardinalB
     const bool isRealInstance = !plugin->isDummyInstance();
    #endif
 
+   #ifdef CARDINAL_WCLAP
+    // Files in memory, in the module as well as in the page
+    asset::systemDir = "/resources";
+    asset::bundlePath = "/resources/PluginManifests";
+    asset::userDir = "/userfiles";
+    asset::configDir = "/userfiles/config";
+    system::createDirectories(asset::configDir);
+   #endif
+
     if (asset::systemDir.empty())
     {
         if (const char* const bundlePath = (plugin != nullptr ? plugin->getBundlePath() :
@@ -656,7 +665,7 @@ Initializer::Initializer(const CardinalBasePlugin* const plugin, const CardinalB
         settings::settingsPath = asset::config(CARDINAL_VARIANT_NAME ".json");
 
     templatePath = asset::user("templates/" CARDINAL_VARIANT_NAME ".vcv");
-   #ifdef DISTRHO_OS_WASM
+   #if defined(DISTRHO_OS_WASM) && !defined(CARDINAL_WCLAP)
     factoryTemplatePath = system::join(asset::patchesPath(), CARDINAL_WASM_WELCOME_TEMPLATE_FILENAME ".vcv");
    #else
     factoryTemplatePath = system::join(asset::patchesPath(), "templates/" CARDINAL_VARIANT_NAME ".vcv");
@@ -936,7 +945,9 @@ void syncfs()
 
 std::string homeDir()
 {
-   #ifdef ARCH_WIN
+   #if defined(CARDINAL_WCLAP)
+    return asset::userDir;
+   #elif defined(ARCH_WIN)
     return getSpecialPath(kSpecialPathUserProfile);
    #else
     if (const char* const home = getenv("HOME"))

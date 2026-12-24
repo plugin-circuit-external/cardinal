@@ -28,7 +28,7 @@
 #include "CardinalRemote.hpp"
 #include "DistrhoPlugin.hpp"
 
-#if CARDINAL_VARIANT_MINI || !defined(HEADLESS)
+#if CARDINAL_VARIANT_MINI || !defined(HEADLESS) || defined(CARDINAL_WCLAP)
 # include "WindowParameters.hpp"
 #else
 # define kWindowParameterCount 0
@@ -47,7 +47,7 @@ START_NAMESPACE_DISTRHO
 enum CardinalParameters {
     kCardinalParameterCountAtModules = kModuleParameterCount,
     kCardinalParameterBypass = kCardinalParameterCountAtModules,
-  #if CARDINAL_VARIANT_MINI || !defined(HEADLESS)
+  #if CARDINAL_VARIANT_MINI || !defined(HEADLESS) || defined(CARDINAL_WCLAP)
     kCardinalParameterStartWindow,
     kCardinalParameterCountAtWindow = kCardinalParameterStartWindow + kWindowParameterCount,
    #if CARDINAL_VARIANT_MINI
@@ -87,7 +87,7 @@ enum CardinalStates {
     kCardinalStatePatch,
     kCardinalStateScreenshot,
     kCardinalStateComment,
-   #if CARDINAL_VARIANT_MINI || !defined(HEADLESS)
+   #if CARDINAL_VARIANT_MINI || !defined(HEADLESS) || defined(CARDINAL_WCLAP)
     kCardinalStateWindowSize,
    #endif
    #if CARDINAL_VARIANT_MINI
@@ -97,7 +97,7 @@ enum CardinalStates {
 };
 
 static_assert(kCardinalParameterBypass == kModuleParameterCount, "valid parameter indexes");
-#if CARDINAL_VARIANT_MINI || !defined(HEADLESS)
+#if CARDINAL_VARIANT_MINI || !defined(HEADLESS) || defined(CARDINAL_WCLAP)
 static_assert(kCardinalParameterStartWindow == kModuleParameterCount + 1, "valid parameter indexes");
 static_assert(kCardinalParameterStartWindow == kCardinalParameterBypass + 1, "valid parameter indexes");
 static_assert(kCardinalParameterCountAtWindow == kModuleParameterCount + kWindowParameterCount + 1, "valid parameter indexes");

@@ -1,7 +1,7 @@
 # Cardinal as a WCLAP
 
 Cardinal 26.02 (tag `26.02`, 8aa0fc7), variant **Synth**: no audio inputs, stereo out, MIDI in and out. Rack's own editor, drawn with
-NanoVG on WebGL. Build with [circuit-forge](https://github.com/plugin-circuit/circuit-forge):
+NanoVG on WebGL. Build with [circuit-forge](https://github.com/plugin-circuit-external/circuit-forge):
 
 ```
 wclap/fetch-deps.sh     # jansson, zstd, libsamplerate, in the versions Rack uses
@@ -66,4 +66,5 @@ Not tested: touch, real hosts and their windows, keyboard shortcuts, moving betw
 
 All behind `CARDINAL_WCLAP`, about 150 lines: `include/helpers.hpp`, `src/CardinalCommon.cpp`, `src/CardinalPlugin.cpp`,
 `src/CardinalPluginContext.hpp`, `src/CardinalRemote.cpp`, `src/CardinalUI.cpp`, `src/override/Engine.cpp`, `src/override/MenuBar.cpp`,
+`src/override/Window.cpp` (the smallest size follows the browser's zoom),
 `plugins/Cardinal/src/TextEditor.cpp` (no additional empty line on each save). Without the define: `src/custom/dep.cpp` includes `<cstdlib>`.

@@ -68,6 +68,15 @@ namespace window {
 
 static const math::Vec WINDOW_SIZE_MIN = math::Vec(648, 538);
 
+// Sizes are in physical pixels, and a browser's zoom changes how many there are, also while the editor is open
+static math::Vec getMinimumSize() {
+#if defined(CARDINAL_WCLAP) && defined(DISTRHO_OS_WASM)
+	return WINDOW_SIZE_MIN.mult(emscripten_get_device_pixel_ratio());
+#else
+	return WINDOW_SIZE_MIN;
+#endif
+}
+
 
 struct FontWithOriginalContext : Font {
 	int ohandle = -1;
@@ -520,7 +529,7 @@ math::Vec Window::getSize() {
 
 
 void Window::setSize(math::Vec size) {
-	size = size.max(WINDOW_SIZE_MIN);
+	size = size.max(getMinimumSize());
 	internal->size = size;
 
 	if (DGL_NAMESPACE::NanoTopLevelWidget* const tlw = internal->ui)
@@ -528,7 +537,7 @@ void Window::setSize(math::Vec size) {
 }
 
 void WindowSetInternalSize(rack::window::Window* const window, math::Vec size) {
-	size = size.max(WINDOW_SIZE_MIN);
+	size = size.max(getMinimumSize());
 	window->internal->size = size;
 }
 
